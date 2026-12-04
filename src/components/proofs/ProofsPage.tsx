@@ -12,6 +12,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { ProofJobCard } from "./ProofJobCard";
 import { PageHero } from "@/components/shared/PageHero";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { AUTO_REFRESH_PROOFS_MS } from "@/consts";
 import { RelativeTime } from "@/components/leaderboard/RelativeTime";
 
@@ -38,11 +39,7 @@ function LastUpdatedLabel({ value }: { value: string | null }) {
 }
 
 export function ProofsPage() {
-  useDocumentTitle("Proofs", {
-    description:
-      "Track your Kalien proof jobs, verification states, and claim status in one place.",
-    path: "/proofs",
-  });
+  useDocumentTitle(publicPageMetadata.proofs.subtitle, publicPageMetadata.proofs);
   const wallet = useWalletState();
   const balance = useBalanceState();
   const refreshBalance = balance.refresh;

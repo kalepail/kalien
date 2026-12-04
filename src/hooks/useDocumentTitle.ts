@@ -1,11 +1,10 @@
 import { useEffect } from "react";
+import { formatPageTitle, SITE_NAME, SITE_URL } from "@/lib/page-metadata";
 
-const BASE_TITLE = "Kalien";
 const DEFAULT_DESCRIPTION =
   "Play deterministic Asteroids, prove your runs, and climb a verifiable on-chain leaderboard with Kalien.";
 const DEFAULT_IMAGE = "https://kalien.xyz/kalien-meta-2.jpg";
 const DEFAULT_TYPE = "website";
-const FALLBACK_SITE_URL = "https://kalien.xyz";
 
 interface DocumentMetaOptions {
   description?: string;
@@ -42,7 +41,7 @@ function normalizePath(path: string): string {
 }
 
 function toAbsoluteUrl(path: string): string {
-  const base = window.location.origin || FALLBACK_SITE_URL;
+  const base = window.location.origin || SITE_URL;
   return new URL(normalizePath(path), base).toString();
 }
 
@@ -54,7 +53,7 @@ export function useDocumentTitle(subtitle?: string, options?: DocumentMetaOption
   const type = options?.type;
 
   useEffect(() => {
-    const pageTitle = subtitle ? `${subtitle} | ${BASE_TITLE}` : BASE_TITLE;
+    const pageTitle = formatPageTitle(subtitle);
     const pageDescription = description?.trim() || DEFAULT_DESCRIPTION;
     const pageImage = image?.trim() || DEFAULT_IMAGE;
     const pageType = type?.trim() || DEFAULT_TYPE;
@@ -77,7 +76,7 @@ export function useDocumentTitle(subtitle?: string, options?: DocumentMetaOption
     });
     upsertMetaTag("meta[property='og:site_name']", {
       property: "og:site_name",
-      content: BASE_TITLE,
+      content: SITE_NAME,
     });
     upsertMetaTag("meta[property='og:title']", {
       property: "og:title",

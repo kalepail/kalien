@@ -20,14 +20,11 @@ import { RankingsTable } from "./RankingsTable";
 import { PageHero } from "@/components/shared/PageHero";
 import { useWalletState } from "@/contexts/WalletContext";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { AUTO_REFRESH_LEADERBOARD_MS } from "@/consts";
 
 export function LeaderboardListView() {
-  useDocumentTitle("Leaderboard", {
-    description:
-      "Explore rolling and all-time Kalien leaderboard rankings from proved, on-chain verified runs.",
-    path: "/leaderboard",
-  });
+  useDocumentTitle(publicPageMetadata.leaderboard.subtitle, publicPageMetadata.leaderboard);
   const wallet = useWalletState();
   const [windowKey, setWindowKey] = useState<LeaderboardWindow>("all");
   const [offset, setOffset] = useState(0);
