@@ -396,12 +396,37 @@ describe("Worker live interface", () => {
     expect(payload.result.staleRetryingClaimsRequeued).toBe(1);
   });
 
-  it("falls back to ASSETS fetch for non-api routes", async () => {
-    const env = makeEnv() as WorkerEnv & { __assetsCalls: string[] };
-    const response = await requestWorker("/leaderboard-ui", undefined, env);
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe("asset-ok");
-    expect(env.__assetsCalls.length).toBe(1);
-    expect(env.__assetsCalls[0]?.endsWith("/leaderboard-ui")).toBe(true);
+  it("serves the SPA shell for known client routes", async () => {
+    for (const path of [
+      "/wallet",
+      "/proofs/GABC",
+      "/leaderboard/GABC",
+      "/replay/job-1",
+      "/wallet/",
+    ]) {
+      const env = makeEnv() as WorkerEnv & { __assetsCalls: string[] };
+      const response = await requestWorker(path, undefined, env);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("asset-ok");
+      expect(env.__assetsCalls).toEqual(["https://worker.test/"]);
+    }
+  });
+
+  it("returns a noindex 404 with the shell for unknown non-api paths", async () => {
+    for (const path of [
+      "/nonexistent-check-404",
+      "/llms.txt",
+      "/leaderboard-ui",
+      "/replay/",
+      "/runs/x",
+    ]) {
+      const env = makeEnv() as WorkerEnv & { __assetsCalls: string[] };
+      const response = await requestWorker(path, undefined, env);
+      expect(response.status).toBe(404);
+      expect(response.headers.get("x-robots-tag")).toBe("noindex");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.text()).toBe("asset-ok");
+      expect(env.__assetsCalls).toEqual(["https://worker.test/"]);
+    }
   });
 });
