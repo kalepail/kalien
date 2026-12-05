@@ -16,6 +16,7 @@ import {
 } from "./queue/consumer";
 import { ensureCurrentEpochSeed } from "./claim/direct";
 import type { ClaimQueueMessage, ProofQueueMessage } from "./types";
+import { isSpaRoute } from "./spa-routes";
 import { safeErrorMessage } from "./utils";
 
 const app = new Hono<{ Bindings: WorkerEnv }>();
@@ -79,7 +80,7 @@ app.post("/api/dev/proofs/maintenance", async (c) => {
   return c.json({ success: true, result });
 });
 
-app.notFound((c) => {
+app.notFound(async (c) => {
   if (c.req.path.startsWith("/api/")) {
     return c.json(
       {
@@ -90,7 +91,20 @@ app.notFound((c) => {
     );
   }
 
-  return c.env.ASSETS.fetch(c.req.raw);
+  // Static assets never reach the Worker; this only sees paths with no file.
+  // Known client routes get the SPA shell, everything else a real 404 that
+  // still carries the shell so a person who mistypes a URL lands in the app.
+  const shellUrl = new URL("/", c.req.url);
+  if (isSpaRoute(c.req.path)) {
+    return c.env.ASSETS.fetch(new Request(shellUrl, { headers: c.req.raw.headers }));
+  }
+
+  const shell = await c.env.ASSETS.fetch(new Request(shellUrl));
+  const headers = new Headers(shell.headers);
+  headers.set("x-robots-tag", "noindex");
+  headers.set("cache-control", "no-store");
+  headers.delete("etag");
+  return new Response(shell.body, { status: 404, headers });
 });
 
 app.onError((error, c) => {

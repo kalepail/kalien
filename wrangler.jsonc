@@ -23,7 +23,9 @@
     // },
   },
   "assets": {
-    "not_found_handling": "single-page-application",
+    // Unmatched paths reach the Worker, which serves the SPA shell for known
+    // client routes (worker/spa-routes.ts) and a real 404 otherwise.
+    "not_found_handling": "none",
     "binding": "ASSETS",
   },
   "vars": {
@@ -174,7 +176,7 @@
     "mainnet": {
       "name": "kalien-mainnet",
       "assets": {
-        "not_found_handling": "single-page-application",
+        "not_found_handling": "none",
         "binding": "ASSETS",
       },
       "routes": [
